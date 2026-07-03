@@ -1,0 +1,58 @@
+#define BLYNK_TEMPLATE_ID "TMPL64X7tA9Nb"
+#define BLYNK_TEMPLATE_NAME "ioDHT22"
+#define BLYNK_AUTH_TOKEN "wBIlm2aGU6lK-kRWW-7QtJPH8BFh4C2v"
+
+#include <WiFi.h>
+#include <BlynkSimpleEsp32.h>
+
+// اضافه کردن کتابخانه‌های جدید سنسور DS18B20
+#include <OneWire.h>
+#include <DallasTemperature.h>
+
+char auth[] = BLYNK_AUTH_TOKEN;
+char ssid[] = "Wokwi-GUEST"; 
+char pass[] = "";
+
+// تعیین پین اتصال پایه DQ
+#define ONE_WIRE_BUS 4    
+
+// راه‌اندازی پروتکل OneWire و معرفی آن به کتابخانه دالاس
+OneWire oneWire(ONE_WIRE_BUS);
+DallasTemperature sensors(&oneWire);
+
+void setup() {
+  Serial.begin(115200);
+  
+  // شروع به کار سنسور جدید
+  sensors.begin();
+  
+  Blynk.begin(auth, ssid, pass);
+}
+
+void loop() {
+  Blynk.run();
+
+  // دستور به سنسور برای خواندن دمای جدید
+  sensors.requestTemperatures(); 
+  
+  // گرفتن دما براساس درجه سلسیوس (عدد 0 یعنی سنسور اول)
+  float tempC = sensors.getTempCByIndex(0);
+
+  // بررسی سلامت داده‌های سنسور
+  // در DS18B20 اگر سنسور وصل نباشه، عدد 127- یا DEVICE_DISCONNECTED_C میده
+  if (tempC == DEVICE_DISCONNECTED_C || isnan(tempC)) {
+    Serial.println("Failed to read from DS18B20 sensor!");
+    delay(2000);
+    return;
+  }
+
+  // چاپ داده‌ها در سریال مانیتور
+  Serial.print("Temperature: ");
+  Serial.print(tempC);
+  Serial.println(" ℃");
+
+  // ارسال دما به ویجت V0 در Blynk
+  Blynk.virtualWrite(V0, tempC);
+
+  delay(2000);  
+}
