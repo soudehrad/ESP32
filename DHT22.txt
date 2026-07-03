@@ -1,0 +1,47 @@
+#define BLYNK_TEMPLATE_ID "TMPL64X7tA9Nb"
+#define BLYNK_TEMPLATE_NAME "ioDHT22"
+#define BLYNK_AUTH_TOKEN "M4D2HE7lD7a3jfY5I3t7NUyGyhv6-HDr"
+
+#include <WiFi.h>
+#include <BlynkSimpleEsp32.h>
+#include <DHT.h>
+
+char auth[] = BLYNK_AUTH_TOKEN;
+char ssid[] = "Wokwi-GUEST"; 
+char pass[] = "";
+
+#define DHTPIN 15    
+#define DHTTYPE DHT22
+
+DHT dht(DHTPIN, DHTTYPE);
+
+void setup() {
+  Serial.begin(115200);
+  dht.begin();
+  Blynk.begin(auth, ssid, pass);
+}
+
+void loop() {
+  Blynk.run();
+
+  float tempC = dht.readTemperature();
+  float hum = dht.readHumidity();
+
+  if (isnan(tempC) || isnan(hum)) {
+    Serial.println("Failed to read from DHT22 sensor!");
+    return;
+  }
+
+  Serial.print("Temperature: ");
+  Serial.print(tempC);
+  Serial.println(" ℃");
+
+  Serial.print("Humidity: ");
+  Serial.print(hum);
+  Serial.println(" %");
+
+  Blynk.virtualWrite(V0, tempC);
+  Blynk.virtualWrite(V2, hum);
+
+  delay(2000);  
+}
